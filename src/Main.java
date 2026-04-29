@@ -6,6 +6,7 @@ class SistemaProductos {
     static ArrayList<Producto> lista = new ArrayList<>();
     static ArrayList<Producto> inve = new ArrayList<>();
     static ArrayList<User> usuario = new ArrayList<>();
+    static ArrayList<Factura> facturas = new ArrayList<>();
     static Scanner scaner = new Scanner(System.in);
 
     public static void main(String[] args) {
@@ -14,7 +15,7 @@ class SistemaProductos {
         int option;
 
         do {
-            System.out.println("¿Eres vendedor o comprador?");
+            System.out.println("¿Eres vendedor o comprador?");//CREACION DEL MENU PARA EL LOGIN
             System.out.println("1. Vendedor");
             System.out.println("2. Comprador");
             System.out.println("0. Salir");
@@ -22,13 +23,12 @@ class SistemaProductos {
             option = scaner.nextInt();
             scaner.nextLine();
 
-            switch (option) {
+            switch (option) {//AQUI SE CREA LA LOGICA DE SELECCION DETRAS DE LOS PRINTS DEL MENU
                 case 1:
                     RegistrarProducto();
                     break;
                 case 2:
                     iniciarSesion();
-                    menu();
                     break;
                 case 0:
                     System.out.println("Saliendo...");
@@ -39,11 +39,11 @@ class SistemaProductos {
         } while (option != 0);
     }
 
-    static void RegistrarProducto() {
+    static void RegistrarProducto() { //AQUI COMO SU NOMBRE LO DICE, ES EL REGISTRO DEL PRODUCTO
         System.out.println("Registro de productos:");
 
         System.out.println("Ingresa el nombre:");
-        String nombre = scaner.nextLine();
+        String nombre = scaner.nextLine();//UTILIZANDO ELESCANER SE ASIGNA EL NOMBRE Y PRECIO
 
         System.out.println("Ingresa el precio:");
         double precio = scaner.nextDouble();
@@ -55,7 +55,7 @@ class SistemaProductos {
         System.out.println("Producto guardado.");
     }
 
-    static void iniciarSesion() {
+    static void iniciarSesion() {//ESTE ES EL METODO DE EL REGISTRO DE USUARIO
         int op;
 
         do {
@@ -68,12 +68,17 @@ class SistemaProductos {
                 case 1:
                     System.out.println("Usuario:");
                     String nombre = scaner.nextLine();
+                    if(usuario.contains(nombre)){//AQUI SE USA EL IF PARA VERIFICAR SI LOS USUARION INGRESADOS YA ESTAN REGISTRADOS
+                        System.out.println("usuario registrado en el sistema");
+                    }else{
+                        System.out.println("Contraseña:");
+                        String contra = scaner.nextLine();
 
-                    System.out.println("Contraseña:");
-                    String contra = scaner.nextLine();
+                        usuario.add(new User(nombre, contra));//DE LO CONTRARIO(SI NO ESTAN REGISTRADOS) SE REGISTRAN
+                        break;
+                    }
 
-                    usuario.add(new User(nombre, contra));
-                    break;
+
                 case 2:
                     System.out.println("Usuario:");
                     String nombre2 = scaner.nextLine();
@@ -81,7 +86,7 @@ class SistemaProductos {
                     System.out.println("Password:");
                     String pass = scaner.nextLine();
 
-                    if (login(nombre2, pass)) {
+                    if (login(nombre2, pass)) {//SI EL NOMBRE INGRESADO ESTA CORRECTO SE INICIA SESION
                         System.out.println("Bienvenido ");
                         menu();
                     } else {
@@ -99,10 +104,11 @@ class SistemaProductos {
         System.out.println("Listo");
     }
 
-    static void menu() {
+    static void menu() {//AQUI ESTA EL MENU PRINCIPAL DEL USUARIO (CLIENTE)
         int opcion;
 
         do {
+            System.out.println("Bienvenido ");
             System.out.println("1. Ver productos");
             System.out.println("2. Comprar productos");
             System.out.println("3. Eliminar");
@@ -113,7 +119,7 @@ class SistemaProductos {
             opcion = scaner.nextInt();
             scaner.nextLine();
 
-            switch (opcion) {
+            switch (opcion) {//EN ESTE SWITCH SOLO SE MANDAN A LLAMAR LOS METODOS
                 case 1:
                     RevisarProducto();
                     break;
@@ -126,15 +132,18 @@ class SistemaProductos {
                 case 4:
                     FiltrarProducto();
                     break;
-                case 5:
-                    GenerarFactura();
+                case 5://AQUI SE ESTA UTILIZANDO EL OBJETO FACTURA PARA REALIZARLA
+                    Factura f = new Factura(lista);
+                    facturas.add(f);
+                    f.mostrarFactura();
+                    lista.clear();
                     break;
             }
 
         } while (opcion != 0);
     }
 
-    static void RevisarProducto() {
+    static void RevisarProducto() {//ESTE METODO SE ENCARGA DE IMPRIMIR LOS PRODUCTOS QUE ESTAN EN LA LISTA
         if (lista.isEmpty()) {
             System.out.println("No hay productos");
             return;
@@ -145,7 +154,7 @@ class SistemaProductos {
         }
     }
 
-    static void ComprarProducto() {
+    static void ComprarProducto() {//ESTE METODO SE ENCARGA DE HACER LA COMPRA DE PRODUCTOS, Y TIENE UNA VALIDACION QUE HACE UN PRINT SI LA LISTA ESTA VACIA
         if (inve.isEmpty()) {
             System.out.println("No hay nada en el stok.");
         } else {
@@ -174,7 +183,7 @@ class SistemaProductos {
         }
     }
 
-    static void EliminarProductos() {
+    static void EliminarProductos() {//ESTE METODO SE ENCARGA DE ELIMINAR LOS PRODUCTOS DE LA LISTA DE COMPRA POR SI ES QUE ELUSUARIO SE EQUIVOCO AL METERLA EN EL CARRITO; REGRESANDO EL PRODUCTO AL STOK
         RevisarProducto();
 
         if (lista.isEmpty()) {
@@ -205,7 +214,8 @@ class SistemaProductos {
         }
     }
 
-    static void FiltrarProducto() {
+    static void FiltrarProducto() {//ESTE METODO SE ENCARGA DE BUSCAR PRODUCTOS EN EL STOK PARA VER SI ESTAN DISPOIBLES, Y EL PRECIO(NO IMPORTA SI ESTA ESCRITO EN MAYUSCULA O MINUSCULA
+
         System.out.println("Buscar:");
         String filtro = scaner.nextLine().toLowerCase();
 
@@ -216,7 +226,7 @@ class SistemaProductos {
         }
     }
 
-    static boolean login(String nombre, String pass) {
+    static boolean login(String nombre, String pass) {//EN ESTE METODO SE HACE LA BUSQUEDA EN EL ARRAY DE LOS USUARIOS HACIENDO MENCION AL OBJETO USUARIO PARA VALIDAR SI LA CONTRASEÑA Y NOMBRE SON CORRESPODIENTES A DICHO OBJETO
         if (usuario.isEmpty()) {
             System.out.println("No hay usuarios registrados.");
         }
@@ -226,22 +236,5 @@ class SistemaProductos {
             }
         }
         return false;
-    }
-
-    static void GenerarFactura() {
-        double total = 0;
-        double iva =0;
-        double totalDesc = 0;
-
-        for (Producto p : lista) {
-            System.out.println(p);
-            total += p.getPrecio();
-            iva = 0.16 * total;
-            totalDesc = total - iva;
-        }
-
-        System.out.println("Total neto: $" + total);
-        System.out.println("IVA: $" + iva);
-        System.out.println("Total menos IVA: $" + totalDesc);
     }
 }

@@ -1,4 +1,4 @@
-public class User {
+public class User {//AQUI SEHACE LA CREACION DEL OBJETO USUARIO
     private String nombre;
     private String pasword;
 

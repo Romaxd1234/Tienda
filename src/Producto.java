@@ -1,4 +1,4 @@
-public class Producto {
+public class Producto { //ESTA CLASE SE ENCARGA DE CREAR EL OBJETO PRODUCTO
     private String nombre;
     private double precio;
 
